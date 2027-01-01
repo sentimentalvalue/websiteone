@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Welcome to 2027</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    @font-face
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    background: #0b1026;
+    font-family: 'GoliaGolia';
+    src: url('GoliaGolia-Regular.woff2') format('woff2'),
+        url('GoliaGolia-Regular.woff') format('woff');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+    overflow: hidden;
+  }
+
+  /* Colored blobs behind the glass so the refraction/blur is visible */
+  .backdrop { position: fixed; inset: 0; overflow: hidden; }
+  .blob {
+    position: absolute;
+    width: 55vmax; height: 55vmax;
+    border-radius: 50%;
+    filter: blur(60px);
+    opacity: 0.55;
+    mix-blend-mode: screen;
+    animation: drift 26s ease-in-out infinite alternate;
+  }
+  .blob.b1 { background: #7c3aed; top: -20%; left: -10%; }
+  .blob.b2 { background: #06b6d4; bottom: -25%; right: -15%; animation-delay: -8s; }
+  .blob.b3 { background: #ec4899; top: 30%; left: 55%; animation-delay: -16s; }
+  @keyframes drift {
+    from { transform: translate(0, 0) scale(1); }
+    to   { transform: translate(6vw, -4vh) scale(1.15); }
+  }
+
+  /* Click target: message + plinth together */
+  .scene {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    outline: none;
+  }
+  .scene::before { /* ground shadow */
+    content: "";
+    position: absolute;
+    bottom: -30px; left: 50%;
+    transform: translateX(-50%);
+    width: 72%; height: 34px;
+    background: radial-gradient(50% 50%, rgba(0,0,0,.55), transparent 70%);
+    filter: blur(6px);
+  }
+  .scene:focus-visible .plinth {
+    outline: 2px solid rgba(255,255,255,.8);
+    outline-offset: 6px;
+  }
+
+  /* ✏️ EDIT: this is your message — change the text inside <h1> in the HTML */
+  .message {
+      background: linear-gradient(
+          160deg,
+          #f6e27a 0%,
+          #c9a227 35%,
+          #8a6d1d 50%,
+          #c9a227 65%,
+          #f6e27a 100%
+        );
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    position: relative;
+    z-index: 2;
+    margin-bottom: -100px; /* seat the text on the plinth's top surface */
+    margin-top: -50px;
+    padding: 0 24px;
+    text-align: center;
+    font-size: clamp(1.8rem, 5vw, 3.2rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    background: linear-gradient(
+        160deg,
+        #f6e27a 0%,
+        #c9a227 35%,
+        #8a6d1d 50%,
+        #c9a227 65%,
+        #f6e27a 100%
+      );
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+  position: relative;
+    text-shadow: 0 2px 24px rgba(0,0,0,.45);
+  }
+
+  /* The liquid-glass plinth */
+  .plinth {
+    position: relative;
+    width: min(620px, 88vw);
+    height: 190px;
+    border-radius: 32px;
+    background: linear-gradient(180deg,
+      rgba(255,255,255,.22),
+      rgba(255,255,255,.06) 30%,
+      rgba(255,255,255,.02) 70%,
+      rgba(255,255,255,.10));
+    backdrop-filter: blur(24px) saturate(180%) brightness(1.1);
+    -webkit-backdrop-filter: blur(24px) saturate(180%) brightness(1.1);
+    border: 1px solid rgba(255,255,255,.28);
+    border-top-color: rgba(255,255,255,.55);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.55),
+      inset 0 -18px 32px rgba(255,255,255,.05),
+      0 24px 60px rgba(0,0,0,.45);
+    overflow: hidden;
+    transition: transform .15s ease, filter .15s ease;
+  }
+  .plinth::before { /* top surface highlight, gives the slab a 3D top face */
+    content: "";
+    position: absolute;
+    top: -1px; left: 4%; right: 4%;
+    height: 26px;
+    background: radial-gradient(50% 100% at 50% 0%,
+      rgba(255,255,255,.5), rgba(255,255,255,.08) 70%, transparent);
+    border-radius: 50%;
+  }
+  .plinth::after { /* slow liquid sheen sweeping across the glass */
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg,
+      transparent 30%, rgba(255,255,255,.14) 48%, transparent 65%);
+    background-size: 250% 100%;
+    animation: sheen 5.5s ease-in-out infinite;
+  }
+  @keyframes sheen {
+    0%       { background-position: 120% 0; }
+    60%, 100% { background-position: -120% 0; }
+  }
+  .scene:hover .plinth { filter: brightness(1.12); }
+  .scene:active .plinth { transform: scale(.985); filter: brightness(1.2); }
+
+  #fx {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .blob, .plinth::after { animation: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true">
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+    <div class="blob b3"></div>
+  </div>
+
+  <main class="scene" id="scene" role="button" tabindex="0" aria-label="Celebrate">
+    <!-- ✏️ EDIT: insert your message here -->
+    <h1 class="message" id="message">Happy New Year!!</h1>
+    <div class="plinth"></div>
+  </main>
+
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+<script>
+'use strict';
+
+// ✏️ EDIT: point this at your audio file (placed next to this HTML file)
+const AUDIO_SRC = 'iou.m4a';
+
+const EMOJIS = ['🎉', '🎇', '✨'];
+const WAVES = 5;             // number of explosion waves
+const WAVE_INTERVAL = 320;   // ms between waves
+const PER_WAVE = 22;         // emojis per wave
+const GRAVITY = 340;         // px/s² — gentle, for a long gravitational fall
+
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- canvas setup ---------- */
+const canvas = document.getElementById('fx');
+const ctx = canvas.getContext('2d');
+let W = 0, H = 0;
+
+function resize() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth;
+  H = window.innerHeight;
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
+  canvas.style.width = W + 'px';
+  canvas.style.height = H + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener('resize', resize);
+resize();
+
+/* ---------- audio (file inserted later) ---------- */
+const audio = new Audio(AUDIO_SRC);
+audio.preload = 'auto';
+
+/* ---------- emoji particles ---------- */
+let particles = [];
+let rafId = null;
+let lastT = 0;
+
+function spawnWave(x, y, wave) {
+  const n = reduceMotion ? 8 : PER_WAVE;
+  for (let i = 0; i < n; i++) {
+    const angle = (-160 + Math.random() * 140) * Math.PI / 180; // upward fan
+    const speed = 420 + Math.random() * 520 + wave * 40;        // later waves slightly stronger
+    particles.push({
+      char: EMOJIS[Math.floor(Math.random() * EMOJIS.length)],
+      x, y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      size: 22 + Math.random() * 22,
+      rot: (Math.random() - 0.5) * 0.6,
+      vr: (Math.random() - 0.5) * 4,
+      flutter: Math.random() * Math.PI * 2,
+      flutterSpeed: 2 + Math.random() * 3,
+      age: 0,
+      life: 3.6 + Math.random() * 1.8 // seconds — long fall before fading
+    });
+  }
+  if (!rafId) {
+    lastT = performance.now();
+    rafId = requestAnimationFrame(tick);
+  }
+}
+
+function tick(t) {
+  const dt = Math.min((t - lastT) / 1000, 0.033);
+  lastT = t;
+  ctx.clearRect(0, 0, W, H);
+
+  particles = particles.filter(p => p.age < p.life && p.y < H + 120);
+
+  for (const p of particles) {
+    p.age += dt;
+    p.vy += GRAVITY * dt;        // gravity pulls down
+    p.vx *= (1 - 0.6 * dt);      // air drag
+    p.flutter += p.flutterSpeed * dt;
+    p.x += (p.vx + Math.sin(p.flutter) * 40) * dt; // sideways flutter as it falls
+    p.y += p.vy * dt;
+    p.rot += p.vr * dt;
+
+    const fade = p.age > p.life - 1 ? Math.max(p.life - p.age, 0) : 1;
+    ctx.save();
+    ctx.globalAlpha = fade;
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.rot);
+    ctx.font = p.size + 'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(p.char, 0, 0);
+    ctx.restore();
+  }
+
+  if (particles.length) {
+    rafId = requestAnimationFrame(tick);
+  } else {
+    rafId = null;
+    ctx.clearRect(0, 0, W, H);
+  }
+}
+
+/* ---------- celebration ---------- */
+let waveTimers = [];
+
+function celebrate(x, y) {
+  audio.currentTime = 0;
+  audio.play().catch(() => {
+    // Expected until you add your audio file at AUDIO_SRC
+  });
+
+  waveTimers.forEach(clearTimeout);
+  waveTimers = [];
+  for (let w = 0; w < WAVES; w++) {
+    waveTimers.push(setTimeout(() => spawnWave(x, y, w), w * WAVE_INTERVAL));
+  }
+}
+
+const scene = document.getElementById('scene');
+
+scene.addEventListener('click', e => {
+  const r = scene.getBoundingClientRect();
+  // e.clientX is 0 for keyboard-triggered clicks — fall back to the message center
+  const x = e.clientX || (r.left + r.width / 2);
+  const y = e.clientY || (r.top + 40);
+  celebrate(x, y);
+});
+
+scene.addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault();
+    const r = scene.getBoundingClientRect();
+    celebrate(r.left + r.width / 2, r.top + 60);
+  }
+});
+</script>
+</body>
+</html>
